@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máquinas - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header dinámico -->
+    <div id="dynamic-header"></div>
+
+    <!-- Menú móvil base (opciones públicas) -->
+    <ul class="nav-mobile" id="mobile-menu">
+        <li><a href="maquinas.html" class="active">Máquinas</a></li>
+        <li><a href="planes.html">Planes</a></li>
+        <li><a href="entrenadores.html">Entrenadores</a></li>
+        <li><a href="rutinas.html">Rutinas</a></li>
+        <li><a href="horario.html">Mi Horario</a></li>
+        <!-- Opciones de admin (ocultas por defecto) -->
+        <li class="admin-only" style="display: none;"><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+    </ul>
+
+    <main class="content-page">
+        <div class="container">
+            <h2>Nuestras Máquinas</h2>
+            <div class="grid-cards" id="maquinas-list">
+                <!-- Se llenará con JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA AGREGADO -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Función para renderizar header según autenticación
+        function renderHeader() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            let headerHTML = '';
+
+            if (!isLogged) {
+                // Usuario no autenticado
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                // Ocultar opciones de admin en el menú
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            } else if (isAdmin) {
+                // Administrador
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                // Mostrar opciones de admin en el menú
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'list-item');
+            } else {
+                // Socio autenticado
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                // Ocultar opciones de admin en el menú
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            // Re-asignar evento de logout
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        // Ejecutar al cargar
+        renderHeader();
+
+        // Escuchar cambios en localStorage (por si se loguea en otra pestaña)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'token' || e.key === 'user') {
+                renderHeader();
+            }
+        });
+
+        // Cargar máquinas
+        async function cargarMaquinas() {
+            try {
+                const response = await fetchPublic(`${API_BASE_URL}/public/maquinas.php`);
+                const maquinas = await response.json();
+                const container = document.getElementById('maquinas-list');
+                container.innerHTML = '';
+                if (maquinas.length === 0) {
+                    container.innerHTML = '<p class="alert alert-error">No hay máquinas disponibles.</p>';
+                    return;
+                }
+                maquinas.forEach(maquina => {
+                    const card = document.createElement('div');
+                    card.className = 'card-moderno';
+                    card.innerHTML = `
+                        <h3>${maquina.nombre}</h3>
+                        <p><strong>Grupo muscular:</strong> ${maquina.grupo_muscular || 'No especificado'}</p>
+                        <p>${maquina.descripcion || 'Sin descripción'}</p>
+                        ${maquina.imagen_url ? `<img src="${maquina.imagen_url}" alt="${maquina.nombre}" style="max-width:100%; border-radius:10px; margin-top:1rem;">` : ''}
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('maquinas-list').innerHTML = '<p class="alert alert-error">Error al cargar las máquinas.</p>';
+            }
+        }
+
+        cargarMaquinas();
+    </script>
+</body>
+</html>

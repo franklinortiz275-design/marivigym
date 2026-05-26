@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <title>Marivigym - Inicio</title>
+</head>
+<body>
+    <!-- Header dinámico se inyecta aquí -->
+    <div id="dynamic-header"></div>
+
+    <!-- Menú móvil (se inyecta dinámicamente según el rol) -->
+    <ul class="nav-mobile" id="mobile-menu"></ul>
+
+    <div class="banner">
+        <a href="#" class="share"><i class="bx bxs-share-alt"></i></a>
+        
+        <!-- Triángulos con imágenes de gimnasio -->
+        <div class="triangle one">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/maquina1.jpg" alt="Máquina de pecho" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Máquinas</p>
+                    <a href="maquinas.html" class="play"><i class="bx bx-dumbbell"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle two">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/entrenador1.jpg" alt="Entrenador" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Entrenadores</p>
+                    <a href="entrenadores.html" class="play"><i class="bx bx-run"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle three">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/plan1.jpg" alt="Planes" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Planes</p>
+                    <a href="planes.html" class="play"><i class="bx bx-calendar-check"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle four video-container video-2">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <video class="video-2" src="assets/videos/entrenamiento.mp4" autoplay loop muted></video>
+                </div>
+                <div class="flip-card-back">
+                    <p>Clases grupales</p>
+                    <a href="#" class="play" onclick="changeVideo('video-2')"><i class="bx bx-play-circle"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle five video-container video-1">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <video class="video-1" src="assets/videos/cardio.mp4" autoplay loop muted></video>
+                </div>
+                <div class="flip-card-back">
+                    <p>Zona de cardio</p>
+                    <a href="#" class="play" onclick="changeVideo('video-1')"><i class="bx bx-play-circle"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle six">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/pesas.jpg" alt="Pesas libres" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Pesas libres</p>
+                    <a href="maquinas.html" class="play"><i class="bx bx-dumbbell"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle seven">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/boxeo.jpg" alt="Boxeo" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Clases de boxeo</p>
+                    <a href="planes.html" class="play"><i class="bx bx-box"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Triángulos invertidos -->
+        <div class="triangle-inverse one">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/yoga.jpg" alt="Yoga" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Yoga y meditación</p>
+                    <a href="planes.html" class="play"><i class="bx bx-spa"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle-inverse two">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/nutricion.jpg" alt="Nutrición" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Asesoría nutricional</p>
+                    <a href="#" class="play"><i class="bx bx-food-menu"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle-inverse three video-container video-3 active">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <video class="video-3" src="assets/videos/gimnasio.mp4" autoplay loop muted></video>
+                </div>
+                <div class="flip-card-back">
+                    <a href="#" class="play"><i class="bx bx-play-circle"></i></a>
+                    <p>Ambiente único</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle-inverse four">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/tienda.jpg" alt="Tienda" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Tienda</p>
+                    <a href="#" class="play"><i class="bx bx-store"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="triangle-inverse five">
+            <div class="flip-card">
+                <div class="flip-card-front">
+                    <img src="assets/images/eventos.jpg" alt="Eventos" />
+                </div>
+                <div class="flip-card-back">
+                    <p>Eventos especiales</p>
+                    <a href="#" class="play"><i class="bx bx-calendar-star"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Título principal -->
+        <div class="banner-title">
+            <h1>Mari<span class="text-special">Y</span>vi</h1>
+            <span class="subtitle">Transforma tu cuerpo, transforma tu vida</span>
+        </div>
+        
+        <!-- Videos de fondo -->
+        <div class="bg-video-list">
+            <video class="bg-video video-1" src="assets/videos/cardio.mp4" autoplay loop muted></video>
+            <video class="bg-video video-2" src="assets/videos/entrenamiento.mp4" autoplay loop muted></video>
+            <video class="bg-video video-3 active" src="assets/videos/gimnasio.mp4" autoplay loop muted></video>
+        </div>
+        
+        <!-- Contenido inferior -->
+        <div class="content">
+            <a href="register.html" class="more">
+                Comienza hoy <i class="bx bxs-right-arrow-alt"></i>
+            </a>
+            <p>
+                Únete a la comunidad Marivigym y accede a máquinas modernas, 
+                entrenadores certificados y planes personalizados.
+            </p>
+        </div>
+        
+        <!-- Redes sociales -->
+        <ul class="sci">
+            <li><a href="#"><i class="bx bxl-facebook"></i></a></li>
+            <li><a href="#"><i class="bx bxl-instagram"></i></a></li>
+            <li><a href="#"><i class="bx bxl-youtube"></i></a></li>
+        </ul>
+    </div>
+
+    <!-- PIE DE PÁGINA AGREGADO -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Función para renderizar el header y el menú móvil según autenticación
+        function renderUI() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            // Construir header
+            let headerHTML = '';
+
+            if (!isLogged) {
+                // Usuario no autenticado
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else if (isAdmin) {
+                // Usuario administrador
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else {
+                // Usuario socio autenticado
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            // Construir menú móvil
+            let menuHTML = '';
+
+            // Opciones públicas (siempre visibles)
+            menuHTML += `
+                <li><a href="maquinas.html">Máquinas</a></li>
+                <li><a href="planes.html">Planes</a></li>
+                <li><a href="entrenadores.html">Entrenadores</a></li>
+                <li><a href="rutinas.html">Rutinas</a></li>
+                <li><a href="horario.html">Mi Horario</a></li>
+            `;
+
+            // Opciones de admin (solo si es admin)
+            if (isAdmin) {
+                menuHTML += `
+                    <li><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+                    <li><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+                    <li><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+                    <li><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+                    <li><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+                `;
+            }
+
+            mobileMenu.innerHTML = menuHTML;
+
+            // Re-asignar evento de logout si existe el botón
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        // Ejecutar al cargar la página
+        renderUI();
+
+        // También ejecutar cuando cambie el estado de autenticación (por si acaso)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'token' || e.key === 'user') {
+                renderUI();
+            }
+        });
+    </script>
+</body>
+</html>

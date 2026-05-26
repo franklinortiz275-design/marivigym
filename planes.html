@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planes - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header dinámico se inyecta aquí -->
+    <div id="dynamic-header"></div>
+
+    <!-- Menú móvil base (opciones públicas y de admin) -->
+    <ul class="nav-mobile" id="mobile-menu">
+        <li><a href="maquinas.html">Máquinas</a></li>
+        <li><a href="planes.html" class="active">Planes</a></li>
+        <li><a href="entrenadores.html">Entrenadores</a></li>
+        <li><a href="rutinas.html">Rutinas</a></li>
+        <li><a href="horario.html">Mi Horario</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/solicitudes.html">⚙️ Admin - Solicitudes</a></li>
+    </ul>
+
+    <main class="content-page">
+        <div class="container">
+            <h2>Planes de Entrenamiento</h2>
+            <div id="planes-list" class="grid-cards"></div>
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Función para renderizar el header según autenticación (igual que en otras páginas)
+        function renderHeader() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            let headerHTML = '';
+
+            if (!isLogged) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                // Ocultar opciones de admin en el menú móvil
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            } else if (isAdmin) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                // Mostrar opciones de admin en el menú móvil
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'list-item');
+            } else {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        renderHeader();
+        window.addEventListener('storage', renderHeader);
+
+        // Función para cargar los planes desde el backend público
+        async function cargarPlanes() {
+            try {
+                const response = await fetchPublic(`${API_BASE_URL}/public/planes.php`);
+                const planes = await response.json();
+                const container = document.getElementById('planes-list');
+                container.innerHTML = '';
+                
+                if (planes.length === 0) {
+                    container.innerHTML = '<p class="alert alert-error">No hay planes disponibles.</p>';
+                    return;
+                }
+
+                planes.forEach(plan => {
+                    const card = document.createElement('div');
+                    card.className = 'card-moderno';
+                    // Botón "Seleccionar" que lleva a solicitar_plan.html con el ID del plan
+                    card.innerHTML = `
+                        <h3>${plan.nombre}</h3>
+                        <p>${plan.descripcion || ''}</p>
+                        <p><strong>Duración:</strong> ${plan.duracion_meses || '?'} meses</p>
+                        <p class="precio">$${plan.precio || 'Consultar'}</p>
+                        <a href="solicitar_plan.html?id=${plan.id}" class="btn-moderno" style="margin-top: 15px;">Seleccionar</a>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error al cargar planes:', error);
+                document.getElementById('planes-list').innerHTML = '<p class="alert alert-error">Error al cargar los planes.</p>';
+            }
+        }
+
+        cargarPlanes();
+    </script>
+</body>
+</html>

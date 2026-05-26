@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Marivigym</a>
+        <div class="header-right">
+            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+            <a href="#" class="menu" onclick="toggleMenu();">
+                <i class="bx bx-menu-alt-right"></i>
+            </a>
+        </div>
+    </header>
+    
+    <ul class="nav-mobile">
+        <li><a href="maquinas.html">Máquinas</a></li>
+        <li><a href="planes.html">Planes</a></li>
+        <li><a href="entrenadores.html">Entrenadores</a></li>
+        <li><a href="rutinas.html">Rutinas</a></li>
+        <li><a href="horario.html">Mi Horario</a></li>
+    </ul>
+    
+    <main class="content-page">
+        <div class="container">
+            <h2>Registro de Socio</h2>
+            <div class="form-moderno">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="nombre">Nombre completo:</label>
+                        <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" placeholder="correo@ejemplo.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña:</label>
+                        <input type="password" id="password" placeholder="Mínimo 6 caracteres" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono:</label>
+                        <input type="text" id="telefono" placeholder="Opcional">
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_nac">Fecha de nacimiento:</label>
+                        <input type="date" id="fecha_nac">
+                    </div>
+                    <button type="submit" class="btn-moderno">Crear Cuenta</button>
+                </form>
+                <div id="message" style="margin-top: 15px;"></div>
+                <p style="margin-top: 1rem;">
+                    ¿Ya tienes cuenta? <a href="login.html" style="color: var(--primary);">Inicia sesión aquí</a>.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA AGREGADO -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                telefono: document.getElementById('telefono').value,
+                fecha_nac: document.getElementById('fecha_nac').value
+            };
+            
+            try {
+                const response = await fetchPublic(`${API_BASE_URL}/auth/register.php`, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('message').innerHTML = '<div class="alert alert-success">¡Registro exitoso! Redirigiendo al login...</div>';
+                    document.getElementById('registerForm').reset();
+                    setTimeout(() => window.location.href = 'login.html', 2000);
+                } else {
+                    document.getElementById('message').innerHTML = `<div class="alert alert-error">${result.error || 'Error en el registro'}</div>`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('message').innerHTML = '<div class="alert alert-error">Error de conexión con el servidor</div>';
+            }
+        });
+    </script>
+</body>
+</html>

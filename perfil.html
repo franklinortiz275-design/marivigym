@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .foto-menu a:hover {
+            background-color: #555;
+        }
+        .foto-menu {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="dynamic-header"></div>
+
+    <ul class="nav-mobile" id="mobile-menu"></ul>
+
+    <div class="profile-container">
+        <div class="info-card">
+            <div class="avatar-main" id="avatar-container">
+                <img id="fotoPerfil" src="" alt="Foto de perfil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none;">
+                <i id="avatarIcon" class="bx bx-user" style="font-size: 45px;"></i>
+            </div>
+            <h2 id="view-name">Cargando...</h2>
+            <p id="view-email">...</p>
+            
+            <div class="fitness-stats">
+                <div class="stat-item"><span id="view-age">--</span><label>Edad</label></div>
+                <div class="stat-item"><span id="view-weight">--</span><label>Peso (kg)</label></div>
+                <div class="stat-item"><span id="view-height">--</span><label>Altura (cm)</label></div>
+            </div>
+
+            <!-- Fecha de registro (solo para clientes) -->
+            <div id="registro-info" style="margin-top: 15px; font-size: 0.9rem; color: #aaa; display: none;">
+                <i class="bx bx-calendar"></i> Registrado el: <span id="fecha-registro"></span>
+            </div>
+
+            <!-- Estado del plan (solo para clientes) -->
+            <div id="plan-info" style="margin-top: 20px; padding: 10px; border-radius: 8px; display: none;"></div>
+
+            <!-- Menú de opciones de foto -->
+            <div style="position: relative; display: inline-block; margin-top: 15px;">
+                <button id="fotoMenuBtn" class="btn btn-primary" style="cursor: pointer;">⋮ Opciones de foto</button>
+                <div id="fotoMenu" class="foto-menu" style="display: none; position: absolute; background: #333; border: 1px solid #555; border-radius: 5px; padding: 5px 0; z-index: 100;">
+                    <a href="#" id="verFoto" style="display: none; padding: 8px 15px; color: white; text-decoration: none; display: block;">Ver foto</a>
+                    <a href="#" id="subirFotoOpcion" style="padding: 8px 15px; color: white; text-decoration: none; display: block;">Subir foto</a>
+                    <a href="#" id="eliminarFoto" style="padding: 8px 15px; color: white; text-decoration: none; display: block;">Eliminar foto</a>
+                </div>
+            </div>
+
+            <!-- Input file oculto para subir foto -->
+            <input type="file" id="subirFoto" accept="image/*" style="display: none;">
+        </div>
+
+        <div class="accordion-item" id="accordionSettings">
+            <div class="accordion-header" onclick="document.getElementById('accordionSettings').classList.toggle('active')">
+                <h3><i class="bx bx-edit-alt"></i> Gestionar mi Perfil</h3>
+                <i class="bx bx-chevron-down"></i>
+            </div>
+            
+            <div class="accordion-content">
+                <form id="editForm">
+                    <h4 class="section-title">Datos de Usuario</h4>
+                    <div class="form-row">
+                        <div class="form-group"><label>Nombre</label><input type="text" id="input-firstname" required></div>
+                        <div class="form-group"><label>Apellido</label><input type="text" id="input-lastname" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sexo</label>
+                            <select id="input-sexo">
+                                <option value="" disabled selected>Seleccionar...</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Femenino">Femenino</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Peso (kg)</label><input type="number" step="0.1" id="input-weight"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Altura (cm)</label><input type="number" id="input-height"></div>
+                        <div class="form-group">
+                            <label>Fecha de Nacimiento</label>
+                            <input type="date" id="input-date">
+                        </div>
+                    </div>
+
+                    <h4 class="section-title" style="margin-top:25px;">Seguridad</h4>
+                    <div class="form-group">
+                        <label>Correo actual</label>
+                        <input type="email" id="current-email" disabled readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Nuevo Correo</label>
+                        <input type="email" id="new-email" placeholder="Escribe el nuevo correo si deseas cambiarlo">
+                    </div>
+                    <div class="form-group">
+                        <label>Nueva Contraseña</label>
+                        <input type="password" id="input-pass" placeholder="Escribe la nueva contraseña si deseas cambiarla">
+                    </div>
+                    <button type="submit" class="btn-save">Guardar Cambios</button>
+                </form>
+                <div id="msg" style="text-align:center; margin-top:10px; font-size:0.8rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        if (!isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        let user = null;
+
+        // Elementos del menú de foto
+        const fotoMenuBtn = document.getElementById('fotoMenuBtn');
+        const fotoMenu = document.getElementById('fotoMenu');
+        const verFoto = document.getElementById('verFoto');
+        const subirFotoOpcion = document.getElementById('subirFotoOpcion');
+        const eliminarFoto = document.getElementById('eliminarFoto');
+        const inputSubirFoto = document.getElementById('subirFoto');
+
+        async function cargarPerfil() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/auth/profile.php`);
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                user = data;
+                mostrarPerfil();
+            } catch (error) {
+                console.error(error);
+                document.querySelector('.info-card h2').textContent = 'Error al cargar perfil';
+            }
+        }
+
+        function mostrarPerfil() {
+            // Datos básicos comunes
+            document.getElementById('view-name').textContent = user.nombre || 'Usuario';
+            document.getElementById('view-email').textContent = user.email;
+            document.getElementById('view-age').textContent = calcularEdad(user.fecha_nac);
+            document.getElementById('view-weight').textContent = user.peso || '--';
+            document.getElementById('view-height').textContent = user.altura || '--';
+
+            // Foto de perfil
+            if (user.foto_perfil) {
+                document.getElementById('fotoPerfil').src = user.foto_perfil;
+                document.getElementById('fotoPerfil').style.display = 'block';
+                document.getElementById('avatarIcon').style.display = 'none';
+            } else {
+                document.getElementById('fotoPerfil').style.display = 'none';
+                document.getElementById('avatarIcon').style.display = 'block';
+            }
+
+            // Si es admin, ocultamos secciones de cliente
+            if (user.rol === 'admin') {
+                document.getElementById('registro-info').style.display = 'none';
+                document.getElementById('plan-info').style.display = 'none';
+            } else {
+                // Mostrar fecha de registro
+                document.getElementById('registro-info').style.display = 'block';
+                document.getElementById('fecha-registro').textContent = user.creado_en ? new Date(user.creado_en).toLocaleDateString() : 'Desconocida';
+
+                // Mostrar plan activo
+                const planDiv = document.getElementById('plan-info');
+                planDiv.style.display = 'block';
+                if (user.plan_activo) {
+                    const [anio, mes, dia] = user.plan_activo.fecha_fin.split('-');
+                    const fechaFin = `${dia}/${mes}/${anio}`;
+                    planDiv.innerHTML = `
+                        <div style="background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; border-radius: 8px; padding: 10px;">
+                            <p style="color: #28a745; font-weight: bold; margin-bottom: 5px;">✅ Activo</p>
+                            <p><strong>Plan:</strong> ${user.plan_activo.plan_nombre}</p>
+                            <p><strong>Vence el:</strong> ${fechaFin}</p>
+                        </div>
+                    `;
+                } else {
+                    planDiv.innerHTML = `
+                        <div style="background: rgba(220, 53, 69, 0.2); border: 1px solid #dc3545; border-radius: 8px; padding: 10px;">
+                            <p style="color: #dc3545; font-weight: bold; margin-bottom: 5px;">⏳ Pendiente por pagar</p>
+                            <p>No tienes un plan activo. <a href="planes.html" style="color: #dc3545;">Adquiere uno aquí</a>.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            // Rellenar formulario de edición
+            if (user.nombre) {
+                const partes = user.nombre.split(' ');
+                document.getElementById('input-firstname').value = partes[0] || '';
+                document.getElementById('input-lastname').value = partes.slice(1).join(' ') || '';
+            }
+            document.getElementById('current-email').value = user.email;
+            document.getElementById('input-sexo').value = user.sexo || '';
+            document.getElementById('input-weight').value = user.peso || '';
+            document.getElementById('input-height').value = user.altura || '';
+            document.getElementById('input-date').value = user.fecha_nac || '';
+
+            // Actualizar menú de foto
+            actualizarMenuFoto();
+        }
+
+        function calcularEdad(fecha) {
+            if (!fecha) return '--';
+            const hoy = new Date();
+            const nac = new Date(fecha);
+            let edad = hoy.getFullYear() - nac.getFullYear();
+            const m = hoy.getMonth() - nac.getMonth();
+            if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+            return edad >= 0 ? edad : 0;
+        }
+
+        function actualizarMenuFoto() {
+            if (user && user.foto_perfil) {
+                verFoto.style.display = 'block';
+            } else {
+                verFoto.style.display = 'none';
+            }
+        }
+
+        // Menú de opciones de foto
+        fotoMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fotoMenu.style.display = fotoMenu.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', () => {
+            fotoMenu.style.display = 'none';
+        });
+
+        fotoMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Opción Ver foto
+        verFoto.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (user.foto_perfil) {
+                window.open(user.foto_perfil, '_blank');
+            }
+            fotoMenu.style.display = 'none';
+        });
+
+        // Opción Subir foto
+        subirFotoOpcion.addEventListener('click', (e) => {
+            e.preventDefault();
+            inputSubirFoto.click();
+            fotoMenu.style.display = 'none';
+        });
+
+        // Opción Eliminar foto
+        eliminarFoto.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (!confirm('¿Eliminar foto de perfil?')) return;
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/auth/eliminar_foto.php`, {
+                    method: 'POST'
+                });
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+                const result = await response.json();
+                if (response.ok) {
+                    user.foto_perfil = null;
+                    document.getElementById('fotoPerfil').style.display = 'none';
+                    document.getElementById('avatarIcon').style.display = 'block';
+                    actualizarMenuFoto();
+                } else {
+                    alert(result.error || 'Error al eliminar foto');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+            fotoMenu.style.display = 'none';
+        });
+
+        // Subir foto
+        inputSubirFoto.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('foto', file);
+
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/auth/upload_foto.php`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('fotoPerfil').src = result.foto_url;
+                    document.getElementById('fotoPerfil').style.display = 'block';
+                    document.getElementById('avatarIcon').style.display = 'none';
+                    user.foto_perfil = result.foto_url;
+                    actualizarMenuFoto();
+                } else {
+                    alert(result.error || 'Error al subir foto');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        });
+
+        // Guardar cambios del formulario
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            msg.textContent = "Procesando...";
+
+            const nombreComp = document.getElementById('input-firstname').value.trim() + ' ' + document.getElementById('input-lastname').value.trim();
+            const data = {
+                id: user.id,
+                nombre: nombreComp,
+                sexo: document.getElementById('input-sexo').value,
+                peso: document.getElementById('input-weight').value,
+                altura: document.getElementById('input-height').value,
+                fecha_nac: document.getElementById('input-date').value,
+                email: document.getElementById('new-email').value || user.email
+            };
+
+            if (document.getElementById('input-pass').value) {
+                data.password = document.getElementById('input-pass').value;
+            }
+
+            try {
+                const res = await fetchWithAuth(`${API_BASE_URL}/auth/profile.php`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                });
+                if (res.status === 401) {
+                    logout();
+                    return;
+                }
+                const result = await res.json();
+                if (result.success) {
+                    user = result.user;
+                    mostrarPerfil();
+                    msg.style.color = "#2ecc71";
+                    msg.textContent = "¡Perfil actualizado!";
+                    setTimeout(() => msg.textContent = '', 3000);
+                } else {
+                    msg.style.color = "#ff4d4d";
+                    msg.textContent = result.error;
+                }
+            } catch (err) {
+                msg.textContent = "Error de conexión";
+            }
+        });
+
+        // Renderizar header y menú
+        function renderHeader() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            let headerHTML = '';
+
+            if (!isLogged) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else if (isAdmin) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            let menuHTML = `
+                <li><a href="maquinas.html">Máquinas</a></li>
+                <li><a href="planes.html">Planes</a></li>
+                <li><a href="entrenadores.html">Entrenadores</a></li>
+                <li><a href="rutinas.html">Rutinas</a></li>
+                <li><a href="horario.html">Mi Horario</a></li>
+            `;
+
+            if (isAdmin) {
+                menuHTML += `
+                    <li><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+                    <li><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+                    <li><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+                    <li><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+                    <li><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+                    <li><a href="admin/solicitudes.html">⚙️ Admin - Solicitudes</a></li>
+                `;
+            }
+
+            mobileMenu.innerHTML = menuHTML;
+
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        renderHeader();
+        window.addEventListener('storage', renderHeader);
+        cargarPerfil();
+    </script>
+</body>
+</html>

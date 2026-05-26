@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Plan - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="dynamic-header"></div>
+
+    <ul class="nav-mobile" id="mobile-menu"></ul>
+
+    <main class="content-page">
+        <div class="container">
+            <h2>Solicitar Plan</h2>
+            <div id="plan-info" class="form-moderno" style="margin-bottom: 20px;"></div>
+
+            <div class="form-moderno">
+                <h3>Datos del banco (Pago Móvil)</h3>
+                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
+                    <img src="assets/images/bancos/bdv.jpg" alt="BNC" style="width: 80px; height: auto; border-radius: 10px;">
+                    <div>
+                        <p><strong>Banco:</strong> Banco de Venezuela</p>
+                        <p><strong>Teléfono:</strong> 0412-0000000</p>
+                        <p><strong>RIF:</strong> J-000000000</p>
+                    </div>
+                </div>
+
+                <form id="solicitudForm">
+                    <input type="hidden" id="plan_id" name="plan_id">
+                    <div class="form-group">
+                        <label for="telefono">Tu teléfono (para Pago Móvil):</label>
+                        <input type="text" id="telefono" name="telefono" required placeholder="0412-0000000">
+                    </div>
+                    <div class="form-group">
+                        <label for="referencia">Número de referencia:</label>
+                        <input type="text" id="referencia" name="referencia" required placeholder="Número de referencia de la transferencia">
+                    </div>
+                    <button type="submit" class="btn-moderno">Activar (Enviar solicitud)</button>
+                </form>
+                <div id="message" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </main>
+
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Verificar que el usuario esté autenticado
+        if (!isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Obtener ID del plan de la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const planId = urlParams.get('id');
+        if (!planId) {
+            window.location.href = 'planes.html';
+        }
+
+        // Cargar información del plan
+        async function cargarPlan() {
+            try {
+                const response = await fetchPublic(`${API_BASE_URL}/public/planes.php?id=${planId}`);
+                const plan = await response.json();
+                if (!response.ok) throw new Error(plan.error);
+
+                document.getElementById('plan_id').value = plan.id;
+                document.getElementById('plan-info').innerHTML = `
+                    <h3>Plan seleccionado: ${plan.nombre}</h3>
+                    <p>${plan.descripcion || ''}</p>
+                    <p><strong>Duración:</strong> ${plan.duracion_meses || '?'} meses</p>
+                    <p><strong>Precio:</strong> $${plan.precio || 'Consultar'}</p>
+                `;
+            } catch (error) {
+                document.getElementById('plan-info').innerHTML = '<p class="alert alert-error">Error al cargar el plan.</p>';
+            }
+        }
+
+        cargarPlan();
+
+        // Enviar solicitud
+        document.getElementById('solicitudForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                plan_id: document.getElementById('plan_id').value,
+                telefono: document.getElementById('telefono').value,
+                referencia: document.getElementById('referencia').value
+            };
+
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/public/solicitar_plan.php`, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('message').innerHTML = '<div class="alert alert-success">Solicitud enviada correctamente. Espera la aprobación del administrador.</div>';
+                    document.getElementById('solicitudForm').reset();
+                } else {
+                    document.getElementById('message').innerHTML = `<div class="alert alert-error">${result.error || 'Error'}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('message').innerHTML = '<div class="alert alert-error">Error de conexión</div>';
+            }
+        });
+
+        // Función para renderizar header (igual que en otras páginas)
+        function renderHeader() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            let headerHTML = '';
+
+            if (!isLogged) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else if (isAdmin) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            } else {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            let menuHTML = `
+                <li><a href="maquinas.html">Máquinas</a></li>
+                <li><a href="planes.html">Planes</a></li>
+                <li><a href="entrenadores.html">Entrenadores</a></li>
+                <li><a href="rutinas.html">Rutinas</a></li>
+                <li><a href="horario.html">Mi Horario</a></li>
+            `;
+
+            if (isAdmin) {
+                menuHTML += `
+                    <li><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+                    <li><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+                    <li><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+                    <li><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+                    <li><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+                    <li><a href="admin/solicitudes.html">⚙️ Admin - Solicitudes</a></li>
+                `;
+            }
+
+            mobileMenu.innerHTML = menuHTML;
+
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        renderHeader();
+        window.addEventListener('storage', renderHeader);
+    </script>
+</body>
+</html>

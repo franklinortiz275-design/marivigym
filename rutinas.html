@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutinas - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="dynamic-header"></div>
+
+    <ul class="nav-mobile" id="mobile-menu">
+        <li><a href="maquinas.html">Máquinas</a></li>
+        <li><a href="planes.html">Planes</a></li>
+        <li><a href="entrenadores.html">Entrenadores</a></li>
+        <li><a href="rutinas.html" class="active">Rutinas</a></li>
+        <li><a href="horario.html">Mi Horario</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/maquinas.html">⚙️ Admin - Máquinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/planes.html">⚙️ Admin - Planes</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/entrenadores.html">⚙️ Admin - Entrenadores</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/rutinas.html">⚙️ Admin - Rutinas</a></li>
+        <li class="admin-only" style="display: none;"><a href="admin/usuarios.html">⚙️ Admin - Usuarios</a></li>
+    </ul>
+
+    <main class="content-page">
+        <div class="container">
+            <h2>Rutinas de Entrenamiento</h2>
+            <div id="rutinas-list" class="grid-cards"></div>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA AGREGADO -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    
+    <script src="assets/js/app.js"></script>
+    <script>
+        function renderHeader() {
+            const headerContainer = document.getElementById('dynamic-header');
+            const isLogged = isAuthenticated();
+            const user = getUser();
+            const isAdmin = user && user.rol === 'admin';
+
+            let headerHTML = '';
+
+            if (!isLogged) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            } else if (isAdmin) {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="admin/index.html" class="btn-iniciar">Admin</a>
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'list-item');
+            } else {
+                headerHTML = `
+                    <header>
+                        <a href="index.html" class="logo">Marivigym</a>
+                        <div class="header-right">
+                            <a href="perfil.html" class="btn-iniciar">Mi Perfil</a>
+                            <a href="#" id="logout" class="btn-iniciar">Cerrar Sesión</a>
+                            <a href="#" class="menu" onclick="toggleMenu();">
+                                <i class="bx bx-menu-alt-right"></i>
+                            </a>
+                        </div>
+                    </header>
+                `;
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+
+            headerContainer.innerHTML = headerHTML;
+
+            const logoutBtn = document.getElementById('logout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+
+        renderHeader();
+        window.addEventListener('storage', renderHeader);
+
+        async function cargarRutinas() {
+            try {
+                const response = await fetchPublic(`${API_BASE_URL}/public/rutinas.php`);
+                const rutinas = await response.json();
+                const container = document.getElementById('rutinas-list');
+                container.innerHTML = '';
+                if (rutinas.length === 0) {
+                    container.innerHTML = '<p>No hay rutinas disponibles.</p>';
+                    return;
+                }
+                rutinas.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'card-moderno';
+                    
+                    // Determinar qué mostrar: video subido o enlace externo
+                    let videoHtml = '';
+                    if (r.video_path) {
+                        // Video subido al servidor
+                        videoHtml = `
+                            <video controls style="width:100%; max-height:200px; margin-top:1rem;">
+                                <source src="${r.video_path}" type="video/mp4">
+                                Tu navegador no soporta la reproducción de video.
+                            </video>
+                        `;
+                    } else if (r.video_url) {
+                        // Video externo (YouTube, etc.)
+                        videoHtml = `<a href="${r.video_url}" target="_blank" class="btn btn-primary" style="margin-top:1rem;">Ver video</a>`;
+                    }
+                    
+                    card.innerHTML = `
+                        <h3>${r.nombre}</h3>
+                        <p>${r.descripcion || ''}</p>
+                        <p><strong>Nivel:</strong> ${r.nivel || 'Todos'}</p>
+                        <p><strong>Duración:</strong> ${r.duracion_min || '?'} minutos</p>
+                        ${videoHtml}
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById('rutinas-list').innerHTML = '<p class="alert alert-error">Error al cargar rutinas.</p>';
+            }
+        }
+        cargarRutinas();
+    </script>
+</body>
+</html>

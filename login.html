@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Marivigym</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">Marivigym</a>
+        <div class="header-right">
+            <a href="login.html" class="btn-iniciar">Iniciar Sesión</a>
+            <a href="#" class="menu" onclick="toggleMenu();">
+                <i class="bx bx-menu-alt-right"></i>
+            </a>
+        </div>
+    </header>
+    
+    <ul class="nav-mobile">
+        <li><a href="maquinas.html">Máquinas</a></li>
+        <li><a href="planes.html">Planes</a></li>
+        <li><a href="entrenadores.html">Entrenadores</a></li>
+        <li><a href="rutinas.html">Rutinas</a></li>
+        <li><a href="horario.html">Mi Horario</a></li>
+    </ul>
+    
+    <main class="content-page">
+        <div class="container">
+            <h2>Iniciar Sesión</h2>
+            <div class="form-moderno">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña:</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn-moderno">Ingresar</button>
+                </form>
+                <div id="message" style="margin-top: 15px;"></div>
+                <p>¿No tienes cuenta? <a href="register.html" style="color: var(--primary);">Regístrate aquí</a>.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA AGREGADO -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Marivigym. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    
+    <script src="assets/js/app.js"></script>
+    <script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        const response = await fetchPublic(`${API_BASE_URL}/auth/login.php`, {
+            method: 'POST',
+            body: JSON.stringify({ email, password })
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('user', JSON.stringify(result.user));
+            window.location.href = 'perfil.html';
+        } else {
+            document.getElementById('message').innerHTML = `<div class="alert alert-error">${result.error}</div>`;
+        }
+    } catch (error) {
+        document.getElementById('message').innerHTML = '<div class="alert alert-error">Error de conexión</div>';
+    }
+});
+    </script>
+</body>
+</html>
